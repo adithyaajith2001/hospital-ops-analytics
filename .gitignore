@@ -1,0 +1,15 @@
+data/
+!tests/fixtures/
+logs/
+models/
+tools/
+spark-warehouse/
+metastore_db/
+derby.log
+__pycache__/
+*.pyc
+.venv/
+.env
+*.secret
+.pytest_cache/
+syllabus_extras/pig/pig_out/

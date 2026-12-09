@@ -1,0 +1,11 @@
+# Tested with Python 3.13 and OpenJDK 21 (Spark 3.5 also supports Java 17)
+pyspark==3.5.3
+pandas==3.0.5
+pyarrow==26.0.1
+numpy>=2.0,<3
+scikit-learn==1.9.1
+joblib>=1.4
+plotly==7.2.0
+streamlit==1.68.0
+pytest==9.1.1
+matplotlib>=3.8
