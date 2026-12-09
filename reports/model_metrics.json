@@ -1,0 +1,1667 @@
+{
+  "split": {
+    "train": {
+      "n": 3145,
+      "from": "2018-01-06",
+      "to": "2024-06-30"
+    },
+    "valid": {
+      "n": 441,
+      "from": "2024-08-01",
+      "to": "2025-06-30"
+    },
+    "test": {
+      "n": 617,
+      "from": "2025-08-01",
+      "to": "2026-12-09"
+    }
+  },
+  "features": [
+    "age",
+    "prior_ip_365d",
+    "prior_ed_365d",
+    "prior_ip_ever",
+    "days_since_last_discharge",
+    "active_conditions",
+    "via_ed",
+    "admit_dow",
+    "hx_chf",
+    "hx_diabetes",
+    "hx_ckd",
+    "hx_copd",
+    "hx_hypertension",
+    "hx_cancer",
+    "hx_ihd",
+    "hx_substance",
+    "service_line",
+    "payer_group",
+    "reason_group"
+  ],
+  "reason_vocab": [
+    "Abnormal findings diagnostic imaging heart+coronary circulat",
+    "Acute ST segment elevation myocardial infarction",
+    "Acute non-ST segment elevation myocardial infarction",
+    "Aortic valve regurgitation",
+    "Aortic valve stenosis",
+    "Appendicitis",
+    "Awaiting transplantation of kidney",
+    "Chronic congestive heart failure",
+    "Dependent drug abuse",
+    "Disease caused by severe acute respiratory syndrome coronavirus 2",
+    "History of coronary artery bypass grafting",
+    "Injury of anterior cruciate ligament",
+    "Injury of medial collateral ligament of knee",
+    "Malignant neoplasm of breast",
+    "Malignant neoplasm of colon",
+    "Non-small cell carcinoma of lung  TNM stage 1",
+    "Overlapping malignant neoplasm of colon",
+    "Primary small cell malignant neoplasm of lung  TNM stage 1",
+    "Rupture of patellar tendon",
+    "Sleep disorder",
+    "Sterilization requested",
+    "Tubal pregnancy"
+  ],
+  "unplanned_readmission_check": {
+    "labelled": 4121,
+    "positives": 59,
+    "rate": 0.0143,
+    "positives_in_test": 10,
+    "decision": "Not modelled: too few unplanned readmissions in the synthetic data for valid evaluation."
+  },
+  "long_stay": {
+    "label": "long_stay",
+    "n": {
+      "train": 3145,
+      "valid": 441,
+      "test": 617
+    },
+    "prevalence_train": 0.3068,
+    "baseline_service_line_rate": {
+      "valid": {
+        "n": 441,
+        "positives": 96,
+        "prevalence": 0.2177,
+        "roc_auc": 0.6752,
+        "pr_auc": 0.3167,
+        "brier": 0.1674,
+        "threshold": 0.4333,
+        "flag_rate": 0.3197,
+        "precision": 0.3333,
+        "recall": 0.4896,
+        "false_positive_rate": 0.2725,
+        "tp": 47,
+        "fp": 94,
+        "fn": 49,
+        "tn": 251,
+        "lift_at_flag": 1.53
+      },
+      "test": {
+        "n": 617,
+        "positives": 175,
+        "prevalence": 0.2836,
+        "roc_auc": 0.6545,
+        "pr_auc": 0.3912,
+        "brier": 0.1947,
+        "threshold": 0.4333,
+        "flag_rate": 0.342,
+        "precision": 0.4265,
+        "recall": 0.5143,
+        "false_positive_rate": 0.2738,
+        "tp": 90,
+        "fp": 121,
+        "fn": 85,
+        "tn": 321,
+        "lift_at_flag": 1.5
+      }
+    },
+    "spark_logistic_regression": {
+      "valid": {
+        "n": 441,
+        "positives": 96,
+        "prevalence": 0.2177,
+        "roc_auc": 0.7482,
+        "pr_auc": 0.3956,
+        "brier": 0.1487,
+        "threshold": 0.4104,
+        "flag_rate": 0.2018,
+        "precision": 0.382,
+        "recall": 0.3542,
+        "false_positive_rate": 0.1594,
+        "tp": 34,
+        "fp": 55,
+        "fn": 62,
+        "tn": 290,
+        "lift_at_flag": 1.75
+      },
+      "test": {
+        "n": 617,
+        "positives": 175,
+        "prevalence": 0.2836,
+        "roc_auc": 0.7511,
+        "pr_auc": 0.4916,
+        "brier": 0.1732,
+        "threshold": 0.4104,
+        "flag_rate": 0.2042,
+        "precision": 0.4921,
+        "recall": 0.3543,
+        "false_positive_rate": 0.1448,
+        "tp": 62,
+        "fp": 64,
+        "fn": 113,
+        "tn": 378,
+        "lift_at_flag": 1.73
+      }
+    },
+    "gradient_boosting": {
+      "valid": {
+        "n": 441,
+        "positives": 96,
+        "prevalence": 0.2177,
+        "roc_auc": 0.7451,
+        "pr_auc": 0.395,
+        "brier": 0.1532,
+        "threshold": 0.4149,
+        "flag_rate": 0.2018,
+        "precision": 0.382,
+        "recall": 0.3542,
+        "false_positive_rate": 0.1594,
+        "tp": 34,
+        "fp": 55,
+        "fn": 62,
+        "tn": 290,
+        "lift_at_flag": 1.75
+      },
+      "test": {
+        "n": 617,
+        "positives": 175,
+        "prevalence": 0.2836,
+        "roc_auc": 0.7274,
+        "pr_auc": 0.4373,
+        "brier": 0.1822,
+        "threshold": 0.4149,
+        "flag_rate": 0.2447,
+        "precision": 0.4702,
+        "recall": 0.4057,
+        "false_positive_rate": 0.181,
+        "tp": 71,
+        "fp": 80,
+        "fn": 104,
+        "tn": 362,
+        "lift_at_flag": 1.66
+      }
+    },
+    "chosen_model": "spark_logistic_regression",
+    "selection_rule": "Prefer interpretable Spark LR unless gradient boosting beats it by >0.02 PR-AUC on validation",
+    "calibration_test": [
+      {
+        "bin": 0,
+        "mean_pred": 0.0139,
+        "observed": 0.0,
+        "n": 62
+      },
+      {
+        "bin": 1,
+        "mean_pred": 0.0327,
+        "observed": 0.0,
+        "n": 62
+      },
+      {
+        "bin": 2,
+        "mean_pred": 0.0918,
+        "observed": 0.1639,
+        "n": 61
+      },
+      {
+        "bin": 3,
+        "mean_pred": 0.1844,
+        "observed": 0.2581,
+        "n": 62
+      },
+      {
+        "bin": 4,
+        "mean_pred": 0.2404,
+        "observed": 0.1774,
+        "n": 62
+      },
+      {
+        "bin": 5,
+        "mean_pred": 0.2936,
+        "observed": 0.4098,
+        "n": 61
+      },
+      {
+        "bin": 6,
+        "mean_pred": 0.3301,
+        "observed": 0.371,
+        "n": 62
+      },
+      {
+        "bin": 7,
+        "mean_pred": 0.3882,
+        "observed": 0.4918,
+        "n": 61
+      },
+      {
+        "bin": 8,
+        "mean_pred": 0.4301,
+        "observed": 0.4355,
+        "n": 62
+      },
+      {
+        "bin": 9,
+        "mean_pred": 0.4884,
+        "observed": 0.5323,
+        "n": 62
+      }
+    ],
+    "subgroups_test": [
+      {
+        "attribute": "gender",
+        "group": "F",
+        "n": 341,
+        "prevalence": 0.2757,
+        "roc_auc": 0.7555,
+        "recall": 0.3191,
+        "precision": 0.4478,
+        "flag_rate": 0.1965,
+        "mean_pred": 0.2345
+      },
+      {
+        "attribute": "gender",
+        "group": "M",
+        "n": 276,
+        "prevalence": 0.2935,
+        "roc_auc": 0.7509,
+        "recall": 0.3951,
+        "precision": 0.5424,
+        "flag_rate": 0.2138,
+        "mean_pred": 0.2676
+      },
+      {
+        "attribute": "age_group",
+        "group": "0-17",
+        "n": 13,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "age_group",
+        "group": "18-44",
+        "n": 163,
+        "prevalence": 0.2393,
+        "roc_auc": 0.7754,
+        "recall": 0.7692,
+        "precision": 0.4478,
+        "flag_rate": 0.411,
+        "mean_pred": 0.2297
+      },
+      {
+        "attribute": "age_group",
+        "group": "45-64",
+        "n": 236,
+        "prevalence": 0.3093,
+        "roc_auc": 0.7212,
+        "recall": 0.2055,
+        "precision": 0.4412,
+        "flag_rate": 0.1441,
+        "mean_pred": 0.2568
+      },
+      {
+        "attribute": "age_group",
+        "group": "65-79",
+        "n": 153,
+        "prevalence": 0.2484,
+        "roc_auc": 0.7709,
+        "recall": 0.3421,
+        "precision": 0.6842,
+        "flag_rate": 0.1242,
+        "mean_pred": 0.2598
+      },
+      {
+        "attribute": "age_group",
+        "group": "80+",
+        "n": 52,
+        "prevalence": 0.4615,
+        "roc_auc": 0.6324,
+        "recall": 0.1667,
+        "precision": 0.6667,
+        "flag_rate": 0.1154,
+        "mean_pred": 0.2911
+      },
+      {
+        "attribute": "race",
+        "group": "asian",
+        "n": 47,
+        "prevalence": 0.2553,
+        "roc_auc": 0.7405,
+        "recall": 0.4167,
+        "precision": 0.625,
+        "flag_rate": 0.1702,
+        "mean_pred": 0.2582
+      },
+      {
+        "attribute": "race",
+        "group": "black",
+        "n": 68,
+        "prevalence": 0.1029,
+        "roc_auc": 0.7775,
+        "recall": 0.4286,
+        "precision": 0.375,
+        "flag_rate": 0.1176,
+        "mean_pred": 0.2124
+      },
+      {
+        "attribute": "race",
+        "group": "hawaiian",
+        "n": 6,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "race",
+        "group": "native",
+        "n": 4,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "race",
+        "group": "other",
+        "n": 10,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "race",
+        "group": "white",
+        "n": 482,
+        "prevalence": 0.3071,
+        "roc_auc": 0.7565,
+        "recall": 0.3581,
+        "precision": 0.4953,
+        "flag_rate": 0.222,
+        "mean_pred": 0.2524
+      },
+      {
+        "attribute": "ethnicity",
+        "group": "hispanic",
+        "n": 59,
+        "prevalence": 0.3729,
+        "roc_auc": 0.8415,
+        "recall": 0.5,
+        "precision": 0.7857,
+        "flag_rate": 0.2373,
+        "mean_pred": 0.2453
+      },
+      {
+        "attribute": "ethnicity",
+        "group": "nonhispanic",
+        "n": 558,
+        "prevalence": 0.2742,
+        "roc_auc": 0.7377,
+        "recall": 0.3333,
+        "precision": 0.4554,
+        "flag_rate": 0.2007,
+        "mean_pred": 0.2498
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Private",
+        "n": 201,
+        "prevalence": 0.2388,
+        "roc_auc": 0.8292,
+        "recall": 0.5208,
+        "precision": 0.5814,
+        "flag_rate": 0.2139,
+        "mean_pred": 0.215
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Public",
+        "n": 395,
+        "prevalence": 0.319,
+        "roc_auc": 0.7047,
+        "recall": 0.2857,
+        "precision": 0.4737,
+        "flag_rate": 0.1924,
+        "mean_pred": 0.267
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Uninsured",
+        "n": 21,
+        "prevalence": 0.0476,
+        "roc_auc": 1.0,
+        "recall": 1.0,
+        "precision": 0.1429,
+        "flag_rate": 0.3333,
+        "mean_pred": 0.2459
+      },
+      {
+        "attribute": "service_line",
+        "group": "Behavioural Health",
+        "n": 183,
+        "prevalence": 0.4918,
+        "roc_auc": 0.5017,
+        "recall": 0.6333,
+        "precision": 0.4831,
+        "flag_rate": 0.6448,
+        "mean_pred": 0.4255
+      },
+      {
+        "attribute": "service_line",
+        "group": "Cardiology",
+        "n": 68,
+        "prevalence": 0.0735,
+        "roc_auc": 0.7905,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.0837
+      },
+      {
+        "attribute": "service_line",
+        "group": "Critical Care",
+        "n": 59,
+        "prevalence": 0.339,
+        "roc_auc": 0.6397,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.2829
+      },
+      {
+        "attribute": "service_line",
+        "group": "General Medicine",
+        "n": 28,
+        "prevalence": 0.0,
+        "roc_auc": null,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.0331
+      },
+      {
+        "attribute": "service_line",
+        "group": "Oncology",
+        "n": 136,
+        "prevalence": 0.2794,
+        "roc_auc": 0.5862,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0147,
+        "mean_pred": 0.26
+      },
+      {
+        "attribute": "service_line",
+        "group": "Surgery",
+        "n": 113,
+        "prevalence": 0.0973,
+        "roc_auc": 0.795,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.0772
+      },
+      {
+        "attribute": "service_line",
+        "group": "Transplant",
+        "n": 30,
+        "prevalence": 0.3667,
+        "roc_auc": 0.555,
+        "recall": 0.4545,
+        "precision": 0.8333,
+        "flag_rate": 0.2,
+        "mean_pred": 0.2858
+      }
+    ],
+    "threshold_curve_test": [
+      {
+        "flag_share": 0.05,
+        "threshold": 0.4802,
+        "precision": 0.5484,
+        "recall": 0.0971,
+        "false_positive_rate": 0.0317,
+        "tp": 17,
+        "fp": 14
+      },
+      {
+        "flag_share": 0.1,
+        "threshold": 0.449,
+        "precision": 0.5323,
+        "recall": 0.1886,
+        "false_positive_rate": 0.0656,
+        "tp": 33,
+        "fp": 29
+      },
+      {
+        "flag_share": 0.15,
+        "threshold": 0.4299,
+        "precision": 0.5269,
+        "recall": 0.28,
+        "false_positive_rate": 0.0995,
+        "tp": 49,
+        "fp": 44
+      },
+      {
+        "flag_share": 0.2,
+        "threshold": 0.4119,
+        "precision": 0.4839,
+        "recall": 0.3429,
+        "false_positive_rate": 0.1448,
+        "tp": 60,
+        "fp": 64
+      },
+      {
+        "flag_share": 0.3,
+        "threshold": 0.3507,
+        "precision": 0.4865,
+        "recall": 0.5143,
+        "false_positive_rate": 0.2149,
+        "tp": 90,
+        "fp": 95
+      },
+      {
+        "flag_share": 0.4,
+        "threshold": 0.3154,
+        "precision": 0.4575,
+        "recall": 0.6457,
+        "false_positive_rate": 0.3032,
+        "tp": 113,
+        "fp": 134
+      },
+      {
+        "flag_share": 0.5,
+        "threshold": 0.2579,
+        "precision": 0.4466,
+        "recall": 0.7886,
+        "false_positive_rate": 0.3869,
+        "tp": 138,
+        "fp": 171
+      }
+    ],
+    "error_by_service_line_test": [
+      {
+        "service_line": "Behavioural Health",
+        "correct": 89,
+        "false_negative": 33,
+        "false_positive": 61
+      },
+      {
+        "service_line": "Cardiology",
+        "correct": 63,
+        "false_negative": 5,
+        "false_positive": 0
+      },
+      {
+        "service_line": "Critical Care",
+        "correct": 39,
+        "false_negative": 20,
+        "false_positive": 0
+      },
+      {
+        "service_line": "General Medicine",
+        "correct": 28,
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      {
+        "service_line": "Oncology",
+        "correct": 96,
+        "false_negative": 38,
+        "false_positive": 2
+      },
+      {
+        "service_line": "Surgery",
+        "correct": 102,
+        "false_negative": 11,
+        "false_positive": 0
+      },
+      {
+        "service_line": "Transplant",
+        "correct": 23,
+        "false_negative": 6,
+        "false_positive": 1
+      }
+    ],
+    "error_profile": {
+      "false_negatives": 113,
+      "false_positives": 64,
+      "fn_top_reasons": {
+        "Dependent drug abuse": 33,
+        "Non-small cell carcinoma of lung  TNM stage 1": 32,
+        "Chronic congestive heart failure": 16,
+        "Awaiting transplantation of kidney": 6,
+        "Other": 6
+      },
+      "fp_top_reasons": {
+        "Dependent drug abuse": 61,
+        "Malignant neoplasm of colon": 2,
+        "Other": 1
+      },
+      "fn_share_icu_in_spell": 0.221
+    },
+    "lr_coefficients": [
+      {
+        "feature": "Reason Group: Disease caused by severe acute respiratory syndrome coronavirus 2",
+        "coef": 0.792
+      },
+      {
+        "feature": "Reason Group: Sleep disorder",
+        "coef": -0.5469
+      },
+      {
+        "feature": "Reason Group: Sterilization requested",
+        "coef": -0.5122
+      },
+      {
+        "feature": "Admitted via ED",
+        "coef": -0.3638
+      },
+      {
+        "feature": "Reason Group: Appendicitis",
+        "coef": -0.3323
+      },
+      {
+        "feature": "Service Line: General Medicine",
+        "coef": 0.2246
+      },
+      {
+        "feature": "Service Line: Cardiology",
+        "coef": -0.2218
+      },
+      {
+        "feature": "Reason Group: Malignant neoplasm of breast",
+        "coef": -0.2168
+      },
+      {
+        "feature": "Service Line: Surgery",
+        "coef": -0.1978
+      },
+      {
+        "feature": "Service Line: Behavioural Health",
+        "coef": 0.1865
+      },
+      {
+        "feature": "Reason Group: Dependent drug abuse",
+        "coef": 0.1865
+      },
+      {
+        "feature": "Service Line: Oncology",
+        "coef": -0.1509
+      },
+      {
+        "feature": "Reason Group: Acute non-ST segment elevation myocardial infarction",
+        "coef": -0.1481
+      },
+      {
+        "feature": "Cancer history",
+        "coef": 0.1463
+      },
+      {
+        "feature": "Hypertension",
+        "coef": 0.1462
+      },
+      {
+        "feature": "Reason Group: Non-small cell carcinoma of lung  TNM stage 1",
+        "coef": 0.1282
+      },
+      {
+        "feature": "Service Line: Transplant",
+        "coef": 0.1263
+      },
+      {
+        "feature": "Reason Group: Injury of medial collateral ligament of knee",
+        "coef": -0.1253
+      },
+      {
+        "feature": "Older age",
+        "coef": -0.1178
+      },
+      {
+        "feature": "Inpatient stays in past year",
+        "coef": 0.1139
+      }
+    ],
+    "hgb_permutation_importance_valid": [
+      {
+        "feature": "reason_group",
+        "importance": 0.1169
+      },
+      {
+        "feature": "service_line",
+        "importance": 0.0298
+      },
+      {
+        "feature": "hx_hypertension",
+        "importance": 0.0192
+      },
+      {
+        "feature": "prior_ed_365d",
+        "importance": 0.0144
+      },
+      {
+        "feature": "days_since_last_discharge",
+        "importance": 0.0088
+      },
+      {
+        "feature": "payer_group",
+        "importance": 0.0022
+      },
+      {
+        "feature": "via_ed",
+        "importance": 0.0013
+      },
+      {
+        "feature": "hx_chf",
+        "importance": 0.0
+      },
+      {
+        "feature": "hx_copd",
+        "importance": -0.0
+      },
+      {
+        "feature": "hx_diabetes",
+        "importance": -0.0004
+      },
+      {
+        "feature": "hx_ihd",
+        "importance": -0.001
+      },
+      {
+        "feature": "prior_ip_365d",
+        "importance": -0.0016
+      },
+      {
+        "feature": "active_conditions",
+        "importance": -0.0019
+      },
+      {
+        "feature": "hx_substance",
+        "importance": -0.002
+      },
+      {
+        "feature": "hx_ckd",
+        "importance": -0.0083
+      },
+      {
+        "feature": "hx_cancer",
+        "importance": -0.0092
+      },
+      {
+        "feature": "prior_ip_ever",
+        "importance": -0.0131
+      },
+      {
+        "feature": "admit_dow",
+        "importance": -0.0174
+      },
+      {
+        "feature": "age",
+        "importance": -0.0179
+      }
+    ]
+  },
+  "return_30d": {
+    "label": "readmit_any_30d",
+    "n": {
+      "train": 3050,
+      "valid": 432,
+      "test": 562
+    },
+    "prevalence_train": 0.1131,
+    "baseline_service_line_rate": {
+      "valid": {
+        "n": 432,
+        "positives": 32,
+        "prevalence": 0.0741,
+        "roc_auc": 0.8408,
+        "pr_auc": 0.2152,
+        "brier": 0.0641,
+        "threshold": 0.3607,
+        "flag_rate": 0.2292,
+        "precision": 0.2323,
+        "recall": 0.7188,
+        "false_positive_rate": 0.19,
+        "tp": 23,
+        "fp": 76,
+        "fn": 9,
+        "tn": 324,
+        "lift_at_flag": 3.14
+      },
+      "test": {
+        "n": 562,
+        "positives": 34,
+        "prevalence": 0.0605,
+        "roc_auc": 0.8437,
+        "pr_auc": 0.1789,
+        "brier": 0.0573,
+        "threshold": 0.3607,
+        "flag_rate": 0.2224,
+        "precision": 0.192,
+        "recall": 0.7059,
+        "false_positive_rate": 0.1913,
+        "tp": 24,
+        "fp": 101,
+        "fn": 10,
+        "tn": 427,
+        "lift_at_flag": 3.17
+      }
+    },
+    "spark_logistic_regression": {
+      "valid": {
+        "n": 432,
+        "positives": 32,
+        "prevalence": 0.0741,
+        "roc_auc": 0.8846,
+        "pr_auc": 0.2748,
+        "brier": 0.0603,
+        "threshold": 0.1036,
+        "flag_rate": 0.2014,
+        "precision": 0.2759,
+        "recall": 0.75,
+        "false_positive_rate": 0.1575,
+        "tp": 24,
+        "fp": 63,
+        "fn": 8,
+        "tn": 337,
+        "lift_at_flag": 3.72
+      },
+      "test": {
+        "n": 562,
+        "positives": 34,
+        "prevalence": 0.0605,
+        "roc_auc": 0.9044,
+        "pr_auc": 0.2721,
+        "brier": 0.0535,
+        "threshold": 0.1036,
+        "flag_rate": 0.1868,
+        "precision": 0.2476,
+        "recall": 0.7647,
+        "false_positive_rate": 0.1496,
+        "tp": 26,
+        "fp": 79,
+        "fn": 8,
+        "tn": 449,
+        "lift_at_flag": 4.09
+      }
+    },
+    "gradient_boosting": {
+      "valid": {
+        "n": 432,
+        "positives": 32,
+        "prevalence": 0.0741,
+        "roc_auc": 0.876,
+        "pr_auc": 0.2751,
+        "brier": 0.0653,
+        "threshold": 0.0466,
+        "flag_rate": 0.2014,
+        "precision": 0.2529,
+        "recall": 0.6875,
+        "false_positive_rate": 0.1625,
+        "tp": 22,
+        "fp": 65,
+        "fn": 10,
+        "tn": 335,
+        "lift_at_flag": 3.41
+      },
+      "test": {
+        "n": 562,
+        "positives": 34,
+        "prevalence": 0.0605,
+        "roc_auc": 0.9117,
+        "pr_auc": 0.2731,
+        "brier": 0.0553,
+        "threshold": 0.0466,
+        "flag_rate": 0.1975,
+        "precision": 0.2793,
+        "recall": 0.9118,
+        "false_positive_rate": 0.1515,
+        "tp": 31,
+        "fp": 80,
+        "fn": 3,
+        "tn": 448,
+        "lift_at_flag": 4.62
+      }
+    },
+    "chosen_model": "spark_logistic_regression",
+    "selection_rule": "Prefer interpretable Spark LR unless gradient boosting beats it by >0.02 PR-AUC on validation",
+    "calibration_test": [
+      {
+        "bin": 0,
+        "mean_pred": 0.0044,
+        "observed": 0.0,
+        "n": 57
+      },
+      {
+        "bin": 1,
+        "mean_pred": 0.0057,
+        "observed": 0.0,
+        "n": 56
+      },
+      {
+        "bin": 2,
+        "mean_pred": 0.0065,
+        "observed": 0.0,
+        "n": 56
+      },
+      {
+        "bin": 3,
+        "mean_pred": 0.0073,
+        "observed": 0.0,
+        "n": 56
+      },
+      {
+        "bin": 4,
+        "mean_pred": 0.0089,
+        "observed": 0.0,
+        "n": 56
+      },
+      {
+        "bin": 5,
+        "mean_pred": 0.0132,
+        "observed": 0.0,
+        "n": 56
+      },
+      {
+        "bin": 6,
+        "mean_pred": 0.0199,
+        "observed": 0.0,
+        "n": 56
+      },
+      {
+        "bin": 7,
+        "mean_pred": 0.054,
+        "observed": 0.1071,
+        "n": 56
+      },
+      {
+        "bin": 8,
+        "mean_pred": 0.1516,
+        "observed": 0.2143,
+        "n": 56
+      },
+      {
+        "bin": 9,
+        "mean_pred": 0.3546,
+        "observed": 0.2807,
+        "n": 57
+      }
+    ],
+    "subgroups_test": [
+      {
+        "attribute": "gender",
+        "group": "F",
+        "n": 316,
+        "prevalence": 0.0538,
+        "roc_auc": 0.9247,
+        "recall": 0.7059,
+        "precision": 0.2609,
+        "flag_rate": 0.1456,
+        "mean_pred": 0.0423
+      },
+      {
+        "attribute": "gender",
+        "group": "M",
+        "n": 246,
+        "prevalence": 0.0691,
+        "roc_auc": 0.8772,
+        "recall": 0.8235,
+        "precision": 0.2373,
+        "flag_rate": 0.2398,
+        "mean_pred": 0.0897
+      },
+      {
+        "attribute": "age_group",
+        "group": "0-17",
+        "n": 12,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "age_group",
+        "group": "18-44",
+        "n": 150,
+        "prevalence": 0.0,
+        "roc_auc": null,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.0089
+      },
+      {
+        "attribute": "age_group",
+        "group": "45-64",
+        "n": 216,
+        "prevalence": 0.0787,
+        "roc_auc": 0.9022,
+        "recall": 0.8235,
+        "precision": 0.2745,
+        "flag_rate": 0.2361,
+        "mean_pred": 0.0637
+      },
+      {
+        "attribute": "age_group",
+        "group": "65-79",
+        "n": 135,
+        "prevalence": 0.0815,
+        "roc_auc": 0.805,
+        "recall": 0.6364,
+        "precision": 0.1707,
+        "flag_rate": 0.3037,
+        "mean_pred": 0.1203
+      },
+      {
+        "attribute": "age_group",
+        "group": "80+",
+        "n": 49,
+        "prevalence": 0.1224,
+        "roc_auc": 0.8527,
+        "recall": 0.8333,
+        "precision": 0.3846,
+        "flag_rate": 0.2653,
+        "mean_pred": 0.0821
+      },
+      {
+        "attribute": "race",
+        "group": "asian",
+        "n": 44,
+        "prevalence": 0.1136,
+        "roc_auc": 0.8513,
+        "recall": 0.6,
+        "precision": 0.3,
+        "flag_rate": 0.2273,
+        "mean_pred": 0.0603
+      },
+      {
+        "attribute": "race",
+        "group": "black",
+        "n": 63,
+        "prevalence": 0.0794,
+        "roc_auc": 0.8966,
+        "recall": 0.8,
+        "precision": 0.2667,
+        "flag_rate": 0.2381,
+        "mean_pred": 0.0681
+      },
+      {
+        "attribute": "race",
+        "group": "hawaiian",
+        "n": 5,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "race",
+        "group": "native",
+        "n": 4,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "race",
+        "group": "other",
+        "n": 10,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "race",
+        "group": "white",
+        "n": 436,
+        "prevalence": 0.055,
+        "roc_auc": 0.9069,
+        "recall": 0.7917,
+        "precision": 0.2375,
+        "flag_rate": 0.1835,
+        "mean_pred": 0.0645
+      },
+      {
+        "attribute": "ethnicity",
+        "group": "hispanic",
+        "n": 52,
+        "prevalence": 0.0,
+        "roc_auc": null,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.1346,
+        "mean_pred": 0.0294
+      },
+      {
+        "attribute": "ethnicity",
+        "group": "nonhispanic",
+        "n": 510,
+        "prevalence": 0.0667,
+        "roc_auc": 0.8988,
+        "recall": 0.7647,
+        "precision": 0.2653,
+        "flag_rate": 0.1922,
+        "mean_pred": 0.0665
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Private",
+        "n": 187,
+        "prevalence": 0.0214,
+        "roc_auc": 0.9508,
+        "recall": 0.75,
+        "precision": 0.1765,
+        "flag_rate": 0.0909,
+        "mean_pred": 0.0277
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Public",
+        "n": 357,
+        "prevalence": 0.084,
+        "roc_auc": 0.8694,
+        "recall": 0.7667,
+        "precision": 0.2674,
+        "flag_rate": 0.2409,
+        "mean_pred": 0.0835
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Uninsured",
+        "n": 18,
+        "note": "n<20, not reported"
+      },
+      {
+        "attribute": "service_line",
+        "group": "Behavioural Health",
+        "n": 164,
+        "prevalence": 0.0,
+        "roc_auc": null,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.0076
+      },
+      {
+        "attribute": "service_line",
+        "group": "Cardiology",
+        "n": 62,
+        "prevalence": 0.1129,
+        "roc_auc": 0.7247,
+        "recall": 0.1429,
+        "precision": 0.0714,
+        "flag_rate": 0.2258,
+        "mean_pred": 0.0525
+      },
+      {
+        "attribute": "service_line",
+        "group": "Critical Care",
+        "n": 49,
+        "prevalence": 0.0612,
+        "roc_auc": 0.7101,
+        "recall": 0.3333,
+        "precision": 0.25,
+        "flag_rate": 0.0816,
+        "mean_pred": 0.0578
+      },
+      {
+        "attribute": "service_line",
+        "group": "General Medicine",
+        "n": 26,
+        "prevalence": 0.0,
+        "roc_auc": null,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.0162
+      },
+      {
+        "attribute": "service_line",
+        "group": "Oncology",
+        "n": 125,
+        "prevalence": 0.192,
+        "roc_auc": 0.6634,
+        "recall": 1.0,
+        "precision": 0.2759,
+        "flag_rate": 0.696,
+        "mean_pred": 0.2122
+      },
+      {
+        "attribute": "service_line",
+        "group": "Surgery",
+        "n": 107,
+        "prevalence": 0.0,
+        "roc_auc": null,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.006
+      },
+      {
+        "attribute": "service_line",
+        "group": "Transplant",
+        "n": 29,
+        "prevalence": 0.0,
+        "roc_auc": null,
+        "recall": 0.0,
+        "precision": 0.0,
+        "flag_rate": 0.0,
+        "mean_pred": 0.0178
+      }
+    ],
+    "threshold_curve_test": [
+      {
+        "flag_share": 0.05,
+        "threshold": 0.2867,
+        "precision": 0.1379,
+        "recall": 0.1176,
+        "false_positive_rate": 0.0473,
+        "tp": 4,
+        "fp": 25
+      },
+      {
+        "flag_share": 0.1,
+        "threshold": 0.2416,
+        "precision": 0.2807,
+        "recall": 0.4706,
+        "false_positive_rate": 0.0777,
+        "tp": 16,
+        "fp": 41
+      },
+      {
+        "flag_share": 0.15,
+        "threshold": 0.1328,
+        "precision": 0.2824,
+        "recall": 0.7059,
+        "false_positive_rate": 0.1155,
+        "tp": 24,
+        "fp": 61
+      },
+      {
+        "flag_share": 0.2,
+        "threshold": 0.0821,
+        "precision": 0.2478,
+        "recall": 0.8235,
+        "false_positive_rate": 0.161,
+        "tp": 28,
+        "fp": 85
+      },
+      {
+        "flag_share": 0.3,
+        "threshold": 0.0283,
+        "precision": 0.2012,
+        "recall": 1.0,
+        "false_positive_rate": 0.2557,
+        "tp": 34,
+        "fp": 135
+      },
+      {
+        "flag_share": 0.4,
+        "threshold": 0.0155,
+        "precision": 0.1511,
+        "recall": 1.0,
+        "false_positive_rate": 0.3617,
+        "tp": 34,
+        "fp": 191
+      },
+      {
+        "flag_share": 0.5,
+        "threshold": 0.0103,
+        "precision": 0.121,
+        "recall": 1.0,
+        "false_positive_rate": 0.4678,
+        "tp": 34,
+        "fp": 247
+      }
+    ],
+    "error_by_service_line_test": [
+      {
+        "service_line": "Behavioural Health",
+        "correct": 164,
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      {
+        "service_line": "Cardiology",
+        "correct": 43,
+        "false_negative": 6,
+        "false_positive": 13
+      },
+      {
+        "service_line": "Critical Care",
+        "correct": 44,
+        "false_negative": 2,
+        "false_positive": 3
+      },
+      {
+        "service_line": "General Medicine",
+        "correct": 26,
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      {
+        "service_line": "Oncology",
+        "correct": 62,
+        "false_negative": 0,
+        "false_positive": 63
+      },
+      {
+        "service_line": "Surgery",
+        "correct": 107,
+        "false_negative": 0,
+        "false_positive": 0
+      },
+      {
+        "service_line": "Transplant",
+        "correct": 29,
+        "false_negative": 0,
+        "false_positive": 0
+      }
+    ],
+    "error_profile": {
+      "false_negatives": 8,
+      "false_positives": 79,
+      "fn_top_reasons": {
+        "Abnormal findings diagnostic imaging heart+coronary circulat": 4,
+        "History of coronary artery bypass grafting": 2,
+        "Aortic valve stenosis": 1,
+        "Chronic congestive heart failure": 1
+      },
+      "fp_top_reasons": {
+        "Non-small cell carcinoma of lung  TNM stage 1": 56,
+        "Abnormal findings diagnostic imaging heart+coronary circulat": 10,
+        "Primary small cell malignant neoplasm of lung  TNM stage 1": 7,
+        "History of coronary artery bypass grafting": 5,
+        "Aortic valve regurgitation": 1
+      },
+      "fn_share_icu_in_spell": 0.75
+    },
+    "lr_coefficients": [
+      {
+        "feature": "Reason Group: Primary small cell malignant neoplasm of lung  TNM stage 1",
+        "coef": 0.8489
+      },
+      {
+        "feature": "Service Line: Oncology",
+        "coef": 0.4616
+      },
+      {
+        "feature": "Chronic kidney disease",
+        "coef": -0.2863
+      },
+      {
+        "feature": "Service Line: Behavioural Health",
+        "coef": -0.2768
+      },
+      {
+        "feature": "Reason Group: Dependent drug abuse",
+        "coef": -0.2768
+      },
+      {
+        "feature": "Service Line: Surgery",
+        "coef": -0.2566
+      },
+      {
+        "feature": "Reason Group: Non-small cell carcinoma of lung  TNM stage 1",
+        "coef": 0.239
+      },
+      {
+        "feature": "Reason Group: Malignant neoplasm of breast",
+        "coef": -0.231
+      },
+      {
+        "feature": "Inpatient stays in past year",
+        "coef": 0.1943
+      },
+      {
+        "feature": "Reason Group: Abnormal findings diagnostic imaging heart+coronary circulat",
+        "coef": 0.1941
+      },
+      {
+        "feature": "Hypertension",
+        "coef": 0.188
+      },
+      {
+        "feature": "Reason Group: Overlapping malignant neoplasm of colon",
+        "coef": -0.187
+      },
+      {
+        "feature": "Reason Group: History of coronary artery bypass grafting",
+        "coef": 0.1814
+      },
+      {
+        "feature": "Reason Group: Disease caused by severe acute respiratory syndrome coronavirus 2",
+        "coef": -0.1803
+      },
+      {
+        "feature": "Reason Group: Other",
+        "coef": -0.173
+      },
+      {
+        "feature": "Reason Group: Malignant neoplasm of colon",
+        "coef": -0.1726
+      },
+      {
+        "feature": "Admitted via ED",
+        "coef": -0.1588
+      },
+      {
+        "feature": "Reason Group: Sterilization requested",
+        "coef": -0.1489
+      },
+      {
+        "feature": "Service Line: General Medicine",
+        "coef": -0.1327
+      },
+      {
+        "feature": "Reason Group: Aortic valve regurgitation",
+        "coef": 0.1288
+      }
+    ],
+    "hgb_permutation_importance_valid": [
+      {
+        "feature": "reason_group",
+        "importance": 0.1548
+      },
+      {
+        "feature": "age",
+        "importance": 0.0369
+      },
+      {
+        "feature": "prior_ip_ever",
+        "importance": 0.0239
+      },
+      {
+        "feature": "hx_ckd",
+        "importance": 0.0217
+      },
+      {
+        "feature": "active_conditions",
+        "importance": 0.021
+      },
+      {
+        "feature": "service_line",
+        "importance": 0.0155
+      },
+      {
+        "feature": "hx_substance",
+        "importance": 0.0095
+      },
+      {
+        "feature": "prior_ip_365d",
+        "importance": 0.0052
+      },
+      {
+        "feature": "hx_ihd",
+        "importance": 0.0051
+      },
+      {
+        "feature": "admit_dow",
+        "importance": 0.0044
+      },
+      {
+        "feature": "prior_ed_365d",
+        "importance": 0.0015
+      },
+      {
+        "feature": "payer_group",
+        "importance": 0.0015
+      },
+      {
+        "feature": "hx_diabetes",
+        "importance": 0.0002
+      },
+      {
+        "feature": "via_ed",
+        "importance": 0.0
+      },
+      {
+        "feature": "hx_chf",
+        "importance": 0.0
+      },
+      {
+        "feature": "hx_copd",
+        "importance": -0.0
+      },
+      {
+        "feature": "hx_cancer",
+        "importance": -0.0006
+      },
+      {
+        "feature": "hx_hypertension",
+        "importance": -0.0152
+      },
+      {
+        "feature": "days_since_last_discharge",
+        "importance": -0.0349
+      }
+    ]
+  },
+  "los": {
+    "valid": {
+      "n": 440,
+      "baseline_macro_f1": 0.5311,
+      "model_macro_f1": 0.5413,
+      "model_f1_by_band": {
+        "Short (<3d)": 0.7258,
+        "Medium (3-6d)": 0.5,
+        "Long (7d+)": 0.398
+      },
+      "confusion_model": [
+        [
+          135,
+          35,
+          19
+        ],
+        [
+          35,
+          78,
+          43
+        ],
+        [
+          13,
+          43,
+          39
+        ]
+      ],
+      "baseline_mae_days": 3.157,
+      "model_mae_days": 2.626
+    },
+    "test": {
+      "n": 610,
+      "baseline_macro_f1": 0.5367,
+      "model_macro_f1": 0.541,
+      "model_f1_by_band": {
+        "Short (<3d)": 0.6892,
+        "Medium (3-6d)": 0.4977,
+        "Long (7d+)": 0.4361
+      },
+      "confusion_model": [
+        [
+          163,
+          44,
+          32
+        ],
+        [
+          46,
+          106,
+          49
+        ],
+        [
+          25,
+          75,
+          70
+        ]
+      ],
+      "baseline_mae_days": 3.684,
+      "model_mae_days": 2.996
+    },
+    "labels": [
+      "Short (<3d)",
+      "Medium (3-6d)",
+      "Long (7d+)"
+    ],
+    "subgroups_test_mae": [
+      {
+        "attribute": "age_group",
+        "group": "18-44",
+        "n": 161,
+        "mae_days": 2.189
+      },
+      {
+        "attribute": "age_group",
+        "group": "45-64",
+        "n": 232,
+        "mae_days": 3.212
+      },
+      {
+        "attribute": "age_group",
+        "group": "65-79",
+        "n": 153,
+        "mae_days": 3.178
+      },
+      {
+        "attribute": "age_group",
+        "group": "80+",
+        "n": 52,
+        "mae_days": 4.299
+      },
+      {
+        "attribute": "gender",
+        "group": "F",
+        "n": 337,
+        "mae_days": 3.198
+      },
+      {
+        "attribute": "gender",
+        "group": "M",
+        "n": 273,
+        "mae_days": 2.746
+      },
+      {
+        "attribute": "race",
+        "group": "asian",
+        "n": 47,
+        "mae_days": 3.258
+      },
+      {
+        "attribute": "race",
+        "group": "black",
+        "n": 68,
+        "mae_days": 1.543
+      },
+      {
+        "attribute": "race",
+        "group": "white",
+        "n": 475,
+        "mae_days": 3.148
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Private",
+        "n": 196,
+        "mae_days": 2.739
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Public",
+        "n": 393,
+        "mae_days": 3.172
+      },
+      {
+        "attribute": "payer_group",
+        "group": "Uninsured",
+        "n": 21,
+        "mae_days": 2.09
+      }
+    ]
+  },
+  "scored_rows": 1089
+}

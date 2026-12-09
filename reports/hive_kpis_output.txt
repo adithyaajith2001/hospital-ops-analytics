@@ -1,0 +1,58 @@
+
+>> SELECT admit_year, service_line, COUNT(*) AS admissions, ROUND(AVG(los_days), 2) AS alos,  ...
++----------+------------------+----------+----+--------------+
+|admit_year|service_line      |admissions|alos|long_stay_rate|
++----------+------------------+----------+----+--------------+
+|2018      |Behavioural Health|113       |8.13|0.434         |
+|2018      |Surgery           |84        |3.06|0.083         |
+|2018      |Oncology          |79        |5.49|0.291         |
+|2018      |Cardiology        |43        |2.97|0.116         |
+|2018      |Critical Care     |36        |6.11|0.389         |
+|2018      |Transplant        |14        |4.3 |0.071         |
+|2018      |General Medicine  |14        |1.04|0.0           |
+|2019      |Behavioural Health|122       |7.05|0.418         |
+|2019      |Oncology          |102       |5.61|0.196         |
+|2019      |Surgery           |72        |2.68|0.097         |
+|2019      |Critical Care     |41        |4.92|0.195         |
+|2019      |Cardiology        |37        |2.23|0.081         |
++----------+------------------+----------+----+--------------+
+only showing top 12 rows
+
+
+>> SELECT admit_dow, COUNT(*) AS admissions FROM stays GROUP BY admit_dow ORDER BY admissions ...
++---------+----------+
+|admit_dow|admissions|
++---------+----------+
+|5        |659       |
+|7        |620       |
+|3        |616       |
+|6        |609       |
+|4        |603       |
+|2        |594       |
+|1        |581       |
++---------+----------+
+
+
+>> SELECT service_line, SUM(CASE WHEN occupancy_est >= 0.85 THEN 1 ELSE 0 END) AS pressure_da ...
++------------------+-------------+-----------------+
+|service_line      |pressure_days|avg_occupancy_est|
++------------------+-------------+-----------------+
+|Behavioural Health|177          |0.367            |
+|General Medicine  |172          |0.125            |
+|Cardiology        |110          |0.153            |
+|Critical Care     |92           |0.22             |
+|Surgery           |70           |0.191            |
+|Oncology          |60           |0.342            |
+|Transplant        |20           |0.121            |
++------------------+-------------+-----------------+
+
+
+>> SELECT payer_group, COUNT(*) AS spells, ROUND(AVG(readmit_any_30d), 3) AS return_30d, ROUN ...
++-----------+------+----------+-------------+
+|payer_group|spells|return_30d|unplanned_30d|
++-----------+------+----------+-------------+
+|Public     |2689  |0.135     |0.013        |
+|Private    |1267  |0.037     |0.016        |
+|Uninsured  |165   |0.036     |0.024        |
++-----------+------+----------+-------------+
+

@@ -1,0 +1,74 @@
+{
+  "label": "SIMULATED streaming replay (file source), not production streaming",
+  "events": 240,
+  "files": 12,
+  "batches": 12,
+  "event_time_from": "2026-05-20 16:45:43",
+  "event_time_to": "2026-12-08 12:11:49",
+  "wall_seconds": 15.2,
+  "latency_median_s": 3.051,
+  "latency_p95_s": 3.438,
+  "run_at": "2026-12-09T11:38:59.342170",
+  "batch_log": [
+    {
+      "batch_id": 0,
+      "rows_updated": 20,
+      "latency_s": 1.646
+    },
+    {
+      "batch_id": 1,
+      "rows_updated": 18,
+      "latency_s": 3.458
+    },
+    {
+      "batch_id": 2,
+      "rows_updated": 18,
+      "latency_s": 3.421
+    },
+    {
+      "batch_id": 3,
+      "rows_updated": 19,
+      "latency_s": 3.273
+    },
+    {
+      "batch_id": 4,
+      "rows_updated": 18,
+      "latency_s": 3.059
+    },
+    {
+      "batch_id": 5,
+      "rows_updated": 18,
+      "latency_s": 3.044
+    },
+    {
+      "batch_id": 6,
+      "rows_updated": 19,
+      "latency_s": 3.236
+    },
+    {
+      "batch_id": 7,
+      "rows_updated": 18,
+      "latency_s": 3.193
+    },
+    {
+      "batch_id": 8,
+      "rows_updated": 18,
+      "latency_s": 2.963
+    },
+    {
+      "batch_id": 9,
+      "rows_updated": 18,
+      "latency_s": 2.956
+    },
+    {
+      "batch_id": 10,
+      "rows_updated": 16,
+      "latency_s": 2.99
+    },
+    {
+      "batch_id": 11,
+      "rows_updated": 18,
+      "latency_s": 2.933
+    }
+  ]
+}
