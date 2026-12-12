@@ -46,10 +46,10 @@
     "test_to": "2026-12-08",
     "mean_actual": 0.289,
     "baseline_mae": 0.44,
-    "model_mae": 0.415,
+    "model_mae": 0.41,
     "baseline_wape": 1.5245,
-    "model_wape": 1.4377,
-    "model_bias": -0.01
+    "model_wape": 1.4201,
+    "model_bias": -0.024
   },
   "census::Critical Care": {
     "series": "census::Critical Care",
@@ -72,10 +72,10 @@
     "test_to": "2026-12-08",
     "mean_actual": 0.057,
     "baseline_mae": 0.103,
-    "model_mae": 0.109,
+    "model_mae": 0.112,
     "baseline_wape": 1.8214,
-    "model_wape": 1.9339,
-    "model_bias": 0.007
+    "model_wape": 1.9849,
+    "model_bias": 0.01
   },
   "census::Oncology": {
     "series": "census::Oncology",
