@@ -18,29 +18,24 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data_access import MissingDataError, in_house, kpis, load, simulate_discharge_delay  # noqa: E402
 from hospops import config  # noqa: E402
+import flow  # noqa: E402
+from backdrop import BACKDROP_CSS, backdrop_html  # noqa: E402
+from theme import CSS, SERVICE_LINE_COLORS, kpi_grid, register_plotly_template, tag  # noqa: E402
 
 st.set_page_config(page_title="Hospital Ops Command Centre", page_icon="🏥", layout="wide")
-
-TAG = {"OBSERVED": "#1f6feb", "ESTIMATE": "#b26b00", "PREDICTION": "#8250df", "SIMULATED": "#6e7781"}
-LINE_COLORS = px.colors.qualitative.Safe
-
-
-def tag(kind: str) -> str:
-    return (f"<span style='background:{TAG[kind]};color:white;border-radius:4px;padding:1px 6px;"
-            f"font-size:0.72rem;font-weight:600'>{kind}</span>")
+st.markdown(CSS + BACKDROP_CSS, unsafe_allow_html=True)
+st.markdown(backdrop_html(), unsafe_allow_html=True)
+register_plotly_template()
+LINE_MAP = SERVICE_LINE_COLORS   # colour follows the service line, never its rank
 
 
-def metric(col, label, value, kind, help_=None, fmt="{}"):
-    with col:
-        st.markdown(f"{tag(kind)} <span style='font-size:0.85rem'>{label}</span>", unsafe_allow_html=True)
-        st.markdown(f"<div style='font-size:1.6rem;font-weight:600'>{'–' if value is None else fmt.format(value)}</div>",
-                    unsafe_allow_html=True)
-        if help_:
-            st.caption(help_)
+def fmt(value, pattern):
+    return "–" if value is None else pattern.format(value)
 
 
 @st.cache_data(show_spinner="Loading curated data…")
@@ -58,18 +53,18 @@ stays_all, census_all, daily, preds, fc = D["stays"], D["census"], D["daily"], D
 M, FM, man = D["metrics"], D["forecast_metrics"], D["manifest"]
 
 # ------------------------------------------------------------------ sidebar filters
-st.sidebar.title("🏥 Filters")
+st.sidebar.markdown("### Filters")
 lines_all = sorted(stays_all["service_line"].unique())
 lines = st.sidebar.multiselect("Service line", lines_all, default=lines_all)
 dmin, dmax = stays_all["admit_date"].min().date(), stays_all["admit_date"].max().date()
 default_from = max(dmin, (pd.Timestamp(dmax) - pd.DateOffset(months=12)).date())
-date_from, date_to = st.sidebar.date_input("Admission date range", (default_from, dmax), min_value=dmin, max_value=dmax) \
-    if True else (dmin, dmax)
+date_from, date_to = st.sidebar.date_input("Admission date range", (default_from, dmax), min_value=dmin, max_value=dmax)
 hospitals = ["All hospitals"] + sorted(stays_all["hospital"].dropna().unique())
 hosp = st.sidebar.selectbox("Hospital (drill-down)", hospitals)
 st.sidebar.markdown("---")
-st.sidebar.markdown(f"{tag('OBSERVED')} from data<br>{tag('ESTIMATE')} derived with an assumption<br>"
-                    f"{tag('PREDICTION')} model output<br>{tag('SIMULATED')} synthetic / what-if",
+st.sidebar.markdown("**What the labels mean**")
+st.sidebar.markdown(f"{tag('OBSERVED')} from the records<br>{tag('ESTIMATE')} derived with a stated assumption<br>"
+                    f"{tag('PREDICTION')} model output<br>{tag('SIMULATED')} synthetic or what-if",
                     unsafe_allow_html=True)
 st.sidebar.caption("All patients are synthetic (Synthea). Identifiers are salted hashes.")
 
@@ -80,60 +75,117 @@ if hosp != "All hospitals":
 cen = census_all[census_all["service_line"].isin(lines) &
                  census_all["date"].between(pd.Timestamp(date_from), pd.Timestamp(date_to))]
 
-# ------------------------------------------------------------------ header + data status
-st.title("Hospital Operations Command Centre")
-st.caption("Decision support for the **Bed Manager / Patient-Flow team**: anticipate bed pressure and prioritise "
-           "discharge planning. Educational prototype on synthetic data — **not a clinical decision tool**.")
-
+# ------------------------------------------------------------------ status board header
 dq = man.get("data_quality", {})
 status_ok = man.get("status") == "ok"
-c1, c2, c3, c4, c5 = st.columns(5)
-c1.markdown(f"**Pipeline status**<br>{'🟢 OK' if status_ok else '🔴 FAILED'} · run `{man.get('run_id', '?')}`",
-            unsafe_allow_html=True)
-c2.markdown(f"**Data window**<br>{dmin} → {man.get('data_end', dmax)}", unsafe_allow_html=True)
-c3.markdown(f"**Hospital spells**<br>{len(stays_all):,} (from {man.get('curated', {}).get('raw_inpatient_encounters', '?'):,} encounters)"
-            if isinstance(man.get('curated', {}).get('raw_inpatient_encounters'), int) else f"**Spells**<br>{len(stays_all):,}",
-            unsafe_allow_html=True)
 q = sum(v.get("quarantined", 0) for v in dq.values()) if dq else 0
-c4.markdown(f"**Rows quarantined**<br>{q} (see Data quality tab)", unsafe_allow_html=True)
-c5.markdown(f"**Filter**<br>{len(f):,} spells · {len(lines)} lines", unsafe_allow_html=True)
+st.markdown(f"""
+<div class="board">
+  <div>
+    <h1>Hospital Operations Command Centre</h1>
+    <p>Anticipate bed pressure and decide who gets discharge planning first. For the Bed Manager and
+    patient-flow team. Educational prototype on synthetic data, not a clinical decision tool.</p>
+  </div>
+  <div class="board-status">
+    <span class="chip"><span class="dot {'' if status_ok else 'bad'}"></span>Pipeline {'OK' if status_ok else 'failed'}</span>
+    <span class="chip teal">Data to <b>{man.get('data_end', dmax)}</b></span>
+    <span class="chip"><b>{len(stays_all):,}</b> stays</span>
+    <span class="chip coral"><b>{q}</b> rows quarantined</span>
+    <span class="chip amber">Showing <b>{len(f):,}</b> stays</span>
+  </div>
+</div>""", unsafe_allow_html=True)
 
-tabs = st.tabs(["📊 Overview", "🛏️ Demand & occupancy", "⏱️ Length-of-stay patterns", "📋 Discharge worklist",
-                "🎯 Model performance", "🧪 Data quality & stream", "ℹ️ About & limits"])
+tabs = st.tabs(["Pipeline flow", "Overview", "Demand & occupancy", "Length of stay", "Discharge worklist",
+                "Model performance", "Data quality & stream", "About & limits"])
+pipe_tab, tabs = tabs[0], tabs[1:]
+
+# ================================================================== 0 PIPELINE FLOW (animated replay)
+with pipe_tab:
+    n_high = int((preds["long_stay_band"] == "High").sum())
+    stages = flow.build_stages(man, M, FM, D["stream_metrics"], n_high)
+    components.html(flow.render(stages, man.get("run_id", "?"), status_ok), height=725, scrolling=False)
+    st.markdown("<div class='note'>Each stage writes its own layer: raw CSV stays untouched, validated and curated "
+                "tables are Parquet, and the app reads only the curated layer. Re-run any stage with "
+                "<code>python -m hospops.pipeline --stage curate</code>.</div>", unsafe_allow_html=True)
 
 # ================================================================== 1 OVERVIEW
 with tabs[0]:
     k = kpis(f, cen)
     fut = fc[(fc["kind"] == "forecast") & (fc["series"] == "network_census")]
-    r1 = st.columns(5)
-    metric(r1[0], "Admissions (spells)", k["admissions"], "OBSERVED", f"{k['admissions_per_day']} per day", "{:,}")
-    metric(r1[1], "Average LOS", k["alos_days"], "OBSERVED", f"median {k['median_los_days']} d", "{} d")
-    metric(r1[2], "Long-stay rate (≥7 d)", k["long_stay_rate"], "OBSERVED", None, "{:.1%}")
-    metric(r1[3], "30-day return rate", k["return_30d_rate"], "OBSERVED",
-           f"unplanned only: {k['unplanned_readmit_rate']:.1%}" if k["unplanned_readmit_rate"] is not None else None, "{:.1%}")
-    metric(r1[4], "Admitted via ED", k["via_ed_rate"], "OBSERVED", "ED visit in 24 h before", "{:.1%}")
-    r2 = st.columns(5)
-    metric(r2[0], "Bed-days used", k["bed_days"], "OBSERVED", "midnight census sum", "{:,}")
-    metric(r2[1], "Avg occupancy", k["avg_occupancy_est"], "ESTIMATE", "census ÷ simulated capacity", "{:.0%}")
-    metric(r2[2], f"Pressure line-days (≥{config.OCCUPANCY_ALERT:.0%})", k["pressure_line_days"], "ESTIMATE",
-           "service-line days at/over alert", "{:,}")
-    metric(r2[3], "Forecast peak census, next 14 d", float(fut["model_forecast"].max()) if len(fut) else None,
-           "PREDICTION", f"from {fut['date'].min().date()}" if len(fut) else None, "{:.1f} beds")
     wl = preds[preds["long_stay_band"] == "High"]
-    metric(r2[4], "High long-stay-risk spells (scored)", len(wl), "PREDICTION", "since validation start", "{:,}")
+    st.markdown(kpi_grid([
+        {"label": "Admissions (stays)", "value": fmt(k["admissions"], "{:,}"), "kind": "OBSERVED",
+         "help": f"{k['admissions_per_day']} per day"},
+        {"label": "Average length of stay", "value": fmt(k["alos_days"], "{} d"), "kind": "OBSERVED",
+         "help": f"median {k['median_los_days']} d"},
+        {"label": "Long-stay rate (7 d+)", "value": fmt(k["long_stay_rate"], "{:.1%}"), "kind": "OBSERVED"},
+        {"label": "30-day return rate", "value": fmt(k["return_30d_rate"], "{:.1%}"), "kind": "OBSERVED",
+         "help": f"unplanned only {k['unplanned_readmit_rate']:.1%}" if k["unplanned_readmit_rate"] is not None else None},
+        {"label": "Admitted via ED", "value": fmt(k["via_ed_rate"], "{:.1%}"), "kind": "OBSERVED",
+         "help": "ED visit in the 24 h before"},
+        {"label": "Bed-days used", "value": fmt(k["bed_days"], "{:,}"), "kind": "OBSERVED", "help": "midnight census sum"},
+        {"label": "Average occupancy", "value": fmt(k["avg_occupancy_est"], "{:.0%}"), "kind": "ESTIMATE",
+         "help": "census ÷ simulated capacity"},
+        {"label": f"Pressure line-days (≥{config.OCCUPANCY_ALERT:.0%})", "value": fmt(k["pressure_line_days"], "{:,}"),
+         "kind": "ESTIMATE", "help": "service-line days at or over the alert"},
+        {"label": "Peak census, next 14 days", "kind": "PREDICTION",
+         "value": fmt(float(fut["model_forecast"].max()) if len(fut) else None, "{:.1f} beds"),
+         "help": f"from {fut['date'].min().date()}" if len(fut) else None},
+        {"label": "High long-stay-risk stays", "value": fmt(len(wl), "{:,}"), "kind": "PREDICTION",
+         "help": "scored since Aug 2024"},
+    ]), unsafe_allow_html=True)
+
+    st.subheader("How patients move through the hospital")
+    st.caption("Each band is a group of stays in the current filter (OBSERVED): how they arrived, which service line "
+               "took them, how long they stayed, and what happened in the 30 days after discharge.")
+    if len(f):
+        j = f.copy()
+        j["arrival"] = np.where(j["via_ed"] == 1, "Arrived via ED", "Direct or planned admission")
+        j["outcome"] = np.select(
+            [j["died_in_stay"] == 1, j["readmit_30d"] == 1, j["planned_readmit"] == 1, j["readmit_any_30d"] == 0],
+            ["Died in hospital", "Unplanned return within 30 d", "Planned return within 30 d", "Home, no return in 30 d"],
+            "Too recent to know")
+        bands = [b[2] for b in config.LOS_BANDS]
+        arrivals = ["Arrived via ED", "Direct or planned admission"]
+        lines_present = [l for l in LINE_MAP if l in set(j["service_line"])]
+        outcomes = ["Home, no return in 30 d", "Planned return within 30 d", "Unplanned return within 30 d",
+                    "Died in hospital", "Too recent to know"]
+        labels = arrivals + lines_present + bands + outcomes
+        idx = {n: i for i, n in enumerate(labels)}
+        node_col = (["#0d9488", "#4f46e5"] + [LINE_MAP[l] for l in lines_present] + ["#94a3b8", "#64748b", "#334155"]
+                    + ["#16a34a", "#d97706", "#e11d48", "#475569", "#cbd5e1"])
+        src, dst, val, col = [], [], [], []
+
+        def hexa(h, a):
+            h = h.lstrip("#")
+            return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{a})"
+
+        for a_col, b_col in [("arrival", "service_line"), ("service_line", "los_band"), ("los_band", "outcome")]:
+            for (a, b), n in j.groupby([a_col, b_col]).size().items():
+                src.append(idx[a]); dst.append(idx[b]); val.append(int(n)); col.append(hexa(node_col[idx[a]], .35))
+        sk = go.Figure(go.Sankey(
+            arrangement="snap",
+            node=dict(label=[f"{l}" for l in labels], color=node_col, pad=14, thickness=14,
+                      line=dict(color="#ffffff", width=1),
+                      hovertemplate="%{label}: %{value} stays<extra></extra>"),
+            link=dict(source=src, target=dst, value=val, color=col,
+                      hovertemplate="%{source.label} → %{target.label}: %{value} stays<extra></extra>")))
+        sk.update_layout(height=430, margin=dict(l=10, r=10, t=10, b=10), font=dict(size=12))
+        st.plotly_chart(sk, key="ov_sankey")
 
     st.subheader("Monthly admissions and average LOS")
     mon = (f.assign(month=f["admit_date"].dt.to_period("M").dt.to_timestamp())
              .groupby(["month", "service_line"]).agg(admissions=("encounter_id", "count"),
                                                      alos=("los_days", "mean")).reset_index())
     a, b = st.columns(2)
-    a.plotly_chart(px.bar(mon, x="month", y="admissions", color="service_line", color_discrete_sequence=LINE_COLORS,
+    a.plotly_chart(px.bar(mon, x="month", y="admissions", color="service_line", color_discrete_map=LINE_MAP,
                           labels={"admissions": "Admissions (OBSERVED)"}), key="ov1")
     alos = f.assign(month=f["admit_date"].dt.to_period("M").dt.to_timestamp()).groupby("month")["los_days"].mean()
     b.plotly_chart(px.line(alos.reset_index(), x="month", y="los_days", markers=True,
                            labels={"los_days": "Average LOS, days (OBSERVED)"}), key="ov2")
-    st.info("**Morning briefing:** check the Demand tab for service lines forecast above the alert line, then open the "
-            "Discharge worklist and work top-down within today's capacity.")
+    st.markdown("<div class='note'><b>Morning routine.</b> Check Demand &amp; occupancy for lines forecast above the "
+                "alert line, then open the Discharge worklist and work down it within today's capacity.</div>",
+                unsafe_allow_html=True)
 
 # ================================================================== 2 DEMAND
 with tabs[1]:
@@ -163,6 +215,30 @@ with tabs[1]:
     heat = heat[[m for m in ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] if m in heat]]
     st.plotly_chart(px.imshow(heat, color_continuous_scale="Blues", aspect="auto",
                               labels=dict(color="Admissions"), title="Admissions by weekday × month (OBSERVED)"), key="d2")
+
+    st.subheader("Bed census replay, week by week")
+    st.caption("Press play to watch the average midnight census of each service line move through the selected period "
+               "(OBSERVED). Grey marks show each line's simulated capacity.")
+    wk = (cen.assign(week=cen["date"].dt.to_period("W").dt.start_time)
+             .groupby(["week", "service_line"], as_index=False)
+             .agg(census=("census", "mean"), beds=("assumed_beds_SIMULATED", "max")))
+    weeks = sorted(wk["week"].unique())[-26:]
+    wk = wk[wk["week"].isin(weeks)].sort_values(["week", "service_line"])
+    if len(wk):
+        wk["week_label"] = wk["week"].dt.strftime("%d %b %Y")
+        order = [l for l in LINE_MAP if l in set(wk["service_line"])]
+        anim = px.bar(wk, x="service_line", y="census", color="service_line", animation_frame="week_label",
+                      color_discrete_map=LINE_MAP, category_orders={"service_line": order},
+                      range_y=[0, max(1.0, float(wk[["census", "beds"]].max().max()) * 1.1)],
+                      labels={"census": "Average occupied beds at midnight", "service_line": "", "week_label": "Week of"})
+        caps = wk.groupby("service_line")["beds"].max().reindex(order)
+        anim.add_trace(go.Scatter(x=order, y=caps.values, mode="markers", name="Simulated capacity",
+                                  marker=dict(symbol="line-ew", size=38, line=dict(width=2, color="#5b6b7a")),
+                                  hovertemplate="%{x}: %{y} beds (SIMULATED)<extra></extra>"))
+        anim.update_layout(showlegend=False, height=420)
+        anim.layout.updatemenus[0].buttons[0].args[1]["frame"]["duration"] = 450
+        anim.layout.updatemenus[0].buttons[0].args[1]["transition"]["duration"] = 300
+        st.plotly_chart(anim, key="d_anim")
 
     st.subheader("14-day bed-demand forecast")
     series = st.selectbox("Series", ["network_census"] + [s for s in fc["series"].unique() if s.startswith("census::")])
@@ -209,7 +285,7 @@ with tabs[2]:
     st.caption("Associations in synthetic data, not causes. Use them to decide where to look, not what to change.")
     a, b = st.columns(2)
     a.plotly_chart(px.box(f, x="service_line", y="los_days", points=False, log_y=True, color="service_line",
-                          color_discrete_sequence=LINE_COLORS, labels={"los_days": "LOS days (log)"},
+                          color_discrete_map=LINE_MAP, labels={"los_days": "LOS days (log)"},
                           title="LOS distribution by service line (OBSERVED)").update_layout(showlegend=False), key="l1")
     g = f.assign(weekend=f["admit_date"].dt.dayofweek >= 5, cond_bin=pd.cut(f["active_conditions"], [-1, 2, 5, 9, 100],
                                                                              labels=["0-2", "3-5", "6-9", "10+"]))
@@ -371,7 +447,7 @@ with tabs[5]:
                     f"{sm.get('batches')} micro-batches; local latency median {sm.get('latency_median_s')} s, "
                     f"p95 {sm.get('latency_p95_s')} s.", unsafe_allow_html=True)
         last = S.sort_values("batch_id").groupby(["window_start", "service_line"]).tail(1)
-        st.plotly_chart(px.bar(last, x="window_start", y="admissions", color="service_line", color_discrete_sequence=LINE_COLORS,
+        st.plotly_chart(px.bar(last, x="window_start", y="admissions", color="service_line", color_discrete_map=LINE_MAP,
                                title="Daily admissions computed by the streaming query (SIMULATED replay)"), key="s1")
     else:
         st.caption("Run `python -m hospops.streaming` to populate this panel.")

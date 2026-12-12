@@ -37,7 +37,7 @@ import sys; sys.path.insert(0, {str(ROOT / 'app')!r})
 from streamlit.testing.v1 import AppTest
 at = AppTest.from_file({str(ROOT / 'app' / 'streamlit_app.py')!r}, default_timeout=180).run()
 assert not at.exception, at.exception
-assert any('Hospital Operations Command Centre' in t.value for t in at.title)
+assert any('Hospital Operations Command Centre' in m.value for m in at.markdown)
 import data_access as da
 d = da.load()
 k = da.kpis(d['stays'], d['census'])

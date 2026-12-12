@@ -6,4 +6,4 @@ headless = true
 
 [theme]
 base = "light"
-primaryColor = "#1f6feb"
+primaryColor = "#0d9488"
