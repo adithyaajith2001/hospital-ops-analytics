@@ -21,6 +21,7 @@ def get_spark(app_name: str = "hospops", partitions: int | None = None) -> Spark
         .config("spark.sql.shuffle.partitions", partitions or config.SPARK_SHUFFLE_PARTITIONS)
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.driver.memory", "3g")
+        .config("spark.hadoop.fs.defaultFS", "file:///")
         .config("spark.sql.adaptive.enabled", "true")
         # curated tables are full rebuilds: static overwrite removes stale partitions
         .config("spark.sql.sources.partitionOverwriteMode", "static")

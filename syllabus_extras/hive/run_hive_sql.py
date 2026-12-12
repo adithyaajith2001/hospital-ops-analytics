@@ -9,6 +9,7 @@ from hospops import config  # noqa: E402
 from pyspark.sql import SparkSession  # noqa: E402
 
 spark = (SparkSession.builder.master("local[*]").appName("hospops-hive")
+         .config("spark.hadoop.fs.defaultFS", "file:///")
          .config("spark.sql.warehouse.dir", str(config.DATA / "spark-warehouse"))
          .config("spark.driver.extraJavaOptions", f"-Dderby.system.home={config.DATA / 'metastore'}")
          .enableHiveSupport().getOrCreate())
